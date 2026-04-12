@@ -92,7 +92,7 @@
 
     <!-- 飞书发送对话框 -->
     <el-dialog v-model="feishuDialogVisible" title="发送至飞书" width="560px" destroy-on-close>
-      <div style="margin-bottom: 12px;"><b>脚本：</b>{{ feishuTarget?.topic || `#${feishuTarget?.id}` }}</div>
+      <div style="margin-bottom: 12px;"><b>脚本：</b>{{ (feishuTarget && feishuTarget.topic) ? feishuTarget.topic : (feishuTarget && feishuTarget.id ? '#' + feishuTarget.id : '') }}</div>
       <div v-if="feishuLoading" style="text-align: center; padding: 20px;">
         <el-icon class="is-loading"><Loading /></el-icon>
         <span style="margin-left: 8px;">正在加载飞书配置...</span>
@@ -232,9 +232,10 @@ function onFeishuAppChange(appId: string) {
   feishuChatId.value = ''
   if (appId) {
     const app = feishuApps.value.find(a => a.app_id === appId)
-    if (app?.chat_ids?.length === 1) {
-      feishuChatId.value = app.chat_ids[0]
-    } else if (app?.chat_ids?.length === 0) {
+    const chatIds = app && app.chat_ids ? app.chat_ids : []
+    if (chatIds.length === 1) {
+      feishuChatId.value = chatIds[0]
+    } else if (chatIds.length === 0) {
       ElMessage.info('该应用暂未配置群聊，请在系统设置中补充')
     }
   }
@@ -293,8 +294,11 @@ async function confirmSendFeishu() {
     ElMessage.success(res.data.message || '已发送至飞书')
     feishuDialogVisible.value = false
   } catch (e: any) {
-    console.error('[Feishu] send error:', e.response?.status, e.response?.data)
-    const detail = e.response?.data?.detail
+    const response = e.response
+    const status = response && response.status ? response.status : null
+    const data = response && response.data ? response.data : null
+    console.error('[Feishu] send error:', status, data)
+    const detail = data && data.detail ? data.detail : null
     if (typeof detail === 'object' && detail !== null) {
       ElMessage.error(Array.isArray(detail) ? detail.map((d: any) => d.message || d.msg || JSON.stringify(d)).join('; ') : JSON.stringify(detail))
     } else if (detail && (detail.includes('配置') || detail.includes('凭证'))) {

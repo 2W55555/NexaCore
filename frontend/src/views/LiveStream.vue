@@ -101,8 +101,8 @@
                     </div>
                     <div class="sentence-text">{{ item.text }}</div>
                     <div class="sentence-detail">
-                      <div class="detail-row"><span class="label">优点:</span>{{ item.good_points?.join(', ') }}</div>
-                      <div class="detail-row"><span class="label">⚠️ 不足:</span>{{ item.bad_points?.join(', ') }}</div>
+                      <div class="detail-row"><span class="label">优点:</span>{{ item.good_points && item.good_points.length > 0 ? item.good_points.join(', ') : '无' }}</div>
+                      <div class="detail-row"><span class="label">⚠️ 不足:</span>{{ item.bad_points && item.bad_points.length > 0 ? item.bad_points.join(', ') : '无' }}</div>
                       <div class="detail-row"><span class="label">💡 建议:</span>{{ item.suggestion }}</div>
                       <el-collapse>
                         <el-collapse-item title="查看优化版本">
@@ -116,9 +116,9 @@
                   <div v-if="finalResult" class="final-result-card">
                     <h3>📊 分析完成 - 综合评分: {{ finalResult.overall_score }}/10</h3>
                     <el-row :gutter="16" style="margin-top:12px;">
-                      <el-col :span="8"><div class="dim-box"><span>观众互动</span><strong>{{ finalResult.dimensions?.audience_engagement }}</strong></div></el-col>
-                      <el-col :span="8"><div class="dim-box"><span>内容质量</span><strong>{{ finalResult.dimensions?.content_quality }}</strong></div></el-col>
-                      <el-col :span="8"><div class="dim-box"><span>转化效果</span><strong>{{ finalResult.dimensions?.conversion }}</strong></div></el-col>
+                      <el-col :span="8"><div class="dim-box"><span>观众互动</span><strong>{{ finalResult.dimensions && finalResult.dimensions.audience_engagement ? finalResult.dimensions.audience_engagement : '-' }}</strong></div></el-col>
+                      <el-col :span="8"><div class="dim-box"><span>内容质量</span><strong>{{ finalResult.dimensions && finalResult.dimensions.content_quality ? finalResult.dimensions.content_quality : '-' }}</strong></div></el-col>
+                      <el-col :span="8"><div class="dim-box"><span>转化效果</span><strong>{{ finalResult.dimensions && finalResult.dimensions.conversion ? finalResult.dimensions.conversion : '-' }}</strong></div></el-col>
                     </el-row>
                     <div class="action-bar">
                       <el-button type="success" @click="exportCurrentReport">📥 导出报告(PDF)</el-button>

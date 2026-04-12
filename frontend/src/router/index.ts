@@ -100,7 +100,7 @@ router.beforeEach((to, _from, next) => {
     next('/login')
   } else if (to.path === '/login' && userStore.isLoggedIn) {
     next('/')
-  } else if (to.meta.requiresAdmin && userStore.userInfo?.role !== 'admin') {
+  } else if (to.meta.requiresAdmin && userStore.userInfo && userStore.userInfo.role !== 'admin') {
     next('/')
   } else {
     next()

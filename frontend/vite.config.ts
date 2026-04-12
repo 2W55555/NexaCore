@@ -24,7 +24,7 @@ export default defineConfig({
             }
           })
           proxy.on('proxyReq', (proxyReq, req) => {
-            if (req.url && (req.url.includes('/analyze/') || req.url?.includes('/generate'))) {
+            if (req.url && (req.url.includes('/analyze/') || (req.url.indexOf('/generate') !== -1))) {
               proxyReq.setTimeout(600000)
             }
           })

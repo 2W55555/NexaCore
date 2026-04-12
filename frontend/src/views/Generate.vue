@@ -242,7 +242,8 @@ async function fetchBrands() {
 async function fetchTemplates() {
   try {
     const res = await api.get('/templates')
-    templateList.value = res.data.data?.items || []
+    const data = res.data && res.data.data ? res.data.data : null
+    templateList.value = (data && data.items) ? data.items : []
     const defaultTpl = templateList.value.find((t: Template) => t.is_default)
     if (defaultTpl && !form.template_id) {
       form.template_id = defaultTpl.id
@@ -361,7 +362,9 @@ async function handleExport() {
     const url = window.URL.createObjectURL(new Blob([res.data]))
     const link = document.createElement('a')
     link.href = url
-    link.download = res.headers['content-disposition']?.split('filename=')[1] || `脚本_${Date.now()}.xlsx`
+    const disposition = res.headers['content-disposition']
+    const filename = disposition && disposition.split('filename=')[1] ? disposition.split('filename=')[1] : `脚本_${Date.now()}.xlsx`
+    link.download = filename
     link.click()
     window.URL.revokeObjectURL(url)
     ElMessage.success('导出成功')
@@ -377,7 +380,10 @@ async function sendToFeishu() {
     const res = await api.post('/announcements/feishu/send', { task_type: 'script', source_id: generatedScriptId.value, chat_id: '' })
     ElMessage.success(res.data.message || '已发送至飞书')
   } catch (e: any) {
-    const msg = e.response?.data?.detail || '发送失败'
+    const response = e.response
+    const data = response && response.data ? response.data : null
+    const detail = data && data.detail ? data.detail : null
+    const msg = detail || '发送失败'
     if (msg.includes('配置') || msg.includes('凭证')) {
       ElMessage.warning('请先在公告中心配置飞书应用凭证')
     } else {

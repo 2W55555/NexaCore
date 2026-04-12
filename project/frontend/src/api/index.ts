@@ -18,13 +18,15 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const status = error.response && error.response.status ? error.response.status : null
+    const detail = error.response && error.response.data && error.response.data.detail ? error.response.data.detail : null
+    if (status === 401) {
       const userStore = useUserStore()
       userStore.logout()
       window.location.href = '/login'
       ElMessage.error('登录已过期，请重新登录')
-    } else if (error.response?.data?.detail) {
-      ElMessage.error(error.response.data.detail)
+    } else if (detail) {
+      ElMessage.error(detail)
     } else {
       ElMessage.error(error.message || '请求失败')
     }

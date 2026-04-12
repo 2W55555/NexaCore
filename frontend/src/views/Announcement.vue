@@ -72,7 +72,7 @@ import api from '@/api'
 import { useUserStore } from '@/stores/user'
 
 const userStore = useUserStore()
-const isAdmin = computed(() => userStore.userInfo?.role === 'admin')
+const isAdmin = computed(() => userStore.userInfo && userStore.userInfo.role === 'admin')
 
 const loading = ref(false)
 const saving = ref(false)
@@ -98,8 +98,12 @@ async function fetchAnnouncements() {
   try {
     const res = await api.get('/announcements')
     announcements.value = res.data.items
-  } catch (e: any) { ElMessage.error(e.response?.data?.detail || '加载失败') }
-  finally { loading.value = false }
+  } catch (e: any) {
+    const response = e.response
+    const data = response && response.data ? response.data : null
+    const detail = data && data.detail ? data.detail : null
+    ElMessage.error(detail || '加载失败')
+  } finally { loading.value = false }
 }
 
 function editAnn(item: any) {
@@ -130,8 +134,12 @@ async function submitAnn() {
     showCreateDialog.value = false
     resetForm()
     fetchAnnouncements()
-  } catch (e: any) { ElMessage.error(e.response?.data?.detail || '操作失败') }
-  finally { saving.value = false }
+  } catch (e: any) {
+    const response = e.response
+    const data = response && response.data ? response.data : null
+    const detail = data && data.detail ? data.detail : null
+    ElMessage.error(detail || '操作失败')
+  } finally { saving.value = false }
 }
 
 async function deleteAnn(id: number) {
@@ -139,7 +147,12 @@ async function deleteAnn(id: number) {
     await api.delete(`/announcements/${id}`)
     ElMessage.success('已删除')
     fetchAnnouncements()
-  } catch (e: any) { ElMessage.error(e.response?.data?.detail || '删除失败') }
+  } catch (e: any) {
+    const response = e.response
+    const data = response && response.data ? response.data : null
+    const detail = data && data.detail ? data.detail : null
+    ElMessage.error(detail || '删除失败')
+  }
 }
 
 onMounted(() => { fetchAnnouncements() })

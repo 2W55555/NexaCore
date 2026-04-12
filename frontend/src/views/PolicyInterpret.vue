@@ -122,9 +122,9 @@
               <el-space v-if="hasResult">
                 <el-button size="small" text type="primary" @click="copyResult">复制全部</el-button>
                 <el-button size="small" text type="success" @click="exportPDF" :loading="exporting">导出 PDF</el-button>
-                <el-button size="small" text type="warning" @click="toggleFavorite" :class="{ 'is-fav': currentInterp?.is_favorited }">
-                  {{ currentInterp?.is_favorited ? '★ 已收藏' : '☆ 收藏' }}
-                </el-button>
+                <el-button size="small" text type="warning" @click="toggleFavorite" :class="{ 'is-fav': currentInterp && currentInterp.is_favorited }">
+                {{ currentInterp && currentInterp.is_favorited ? '★ 已收藏' : '☆ 收藏' }}
+              </el-button>
                 <el-button size="small" text @click="sendToFeishu('policy')" :loading="feishuSending">
                   下发至飞书
                 </el-button>
@@ -401,7 +401,10 @@ async function startAnalyze() {
       currentInterpId.value = interpId
       ElMessage.success(`文档「${res.data.title}」上传成功`)
     } catch (e: any) {
-      ElMessage.error(e.response?.data?.detail || '上传失败')
+      const response = e.response
+      const data = response && response.data ? response.data : null
+      const detail = data && data.detail ? data.detail : null
+      ElMessage.error(detail || '上传失败')
       return
     } finally {
       uploading.value = false
@@ -440,7 +443,7 @@ async function startAnalyze() {
       throw new Error(errMsg)
     }
 
-    const reader = response.body?.getReader()
+    const reader = response.body && response.body.getReader ? response.body.getReader() : null
     if (!reader) throw new Error('不支持流式响应')
 
     const decoder = new TextDecoder()
@@ -542,7 +545,8 @@ async function exportPDF() {
     link.href = url
     const cd = res.headers['content-disposition'] || ''
     const fnameMatch = cd.match(/filename\*?=(?:UTF-8''|"?)([^";]+)/)
-    link.download = decodeURIComponent(fnameMatch?.[1] || `政策解读_${Date.now()}.pdf`)
+    const filename = fnameMatch && fnameMatch[1] ? decodeURIComponent(fnameMatch[1]) : `政策解读_${Date.now()}.pdf`
+    link.download = filename
     link.click()
     window.URL.revokeObjectURL(url)
     ElMessage.success('PDF 导出成功')
@@ -575,7 +579,10 @@ async function sendToFeishu(type: string) {
     })
     ElMessage.success(res.data.message || '已发送至飞书')
   } catch (e: any) {
-    const msg = e.response?.data?.detail || '发送失败'
+    const response = e.response
+    const data = response && response.data ? response.data : null
+    const detail = data && data.detail ? data.detail : null
+    const msg = detail || '发送失败'
     if (msg.includes('配置') || msg.includes('凭证')) {
       ElMessage.warning('请先在公告中心配置飞书应用凭证')
     } else {

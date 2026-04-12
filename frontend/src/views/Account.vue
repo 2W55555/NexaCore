@@ -13,35 +13,35 @@
       <!-- 内容层 -->
       <!-- 头像 -->
       <div class="avatar-box">
-        <div class="avatar-wrapper" @click="triggerUpload">
-          <el-avatar :size="90" :src="avatarUrl" v-if="userStore.userInfo?.avatar">
-            {{ (userStore.userInfo?.username || 'U')[0].toUpperCase() }}
-          </el-avatar>
-          <el-avatar :size="90" :style="{ background: userStore.userInfo?.role === 'admin' ? '#67C23A' : '#409EFF' }" v-else>
-            {{ (userStore.userInfo?.username || 'U')[0].toUpperCase() }}
-          </el-avatar>
-          <div class="avatar-mask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
-        </div>
+          <div class="avatar-wrapper" @click="triggerUpload">
+            <el-avatar :size="90" :src="avatarUrl" v-if="userStore.userInfo && userStore.userInfo.avatar">
+              {{ (userStore.userInfo.username || 'U')[0].toUpperCase() }}
+            </el-avatar>
+            <el-avatar :size="90" :style="{ background: userStore.userInfo && userStore.userInfo.role === 'admin' ? '#67C23A' : '#409EFF' }" v-else>
+              {{ (userStore.userInfo.username || 'U')[0].toUpperCase() }}
+            </el-avatar>
+            <div class="avatar-mask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+          </div>
         <input ref="fileInput" type="file" accept=".jpg,.jpeg,.png,.gif,.webp" style="display:none;" @change="handleAvatarChange" />
         <span class="avatar-tip">点击更换</span>
-        <el-button v-if="userStore.userInfo?.avatar" size="small" text type="danger" @click="handleDeleteAvatar">删除</el-button>
+        <el-button v-if="userStore.userInfo && userStore.userInfo.avatar" size="small" text type="danger" @click="handleDeleteAvatar">删除</el-button>
       </div>
 
       <!-- 用户信息 -->
       <div class="info-box">
         <div class="name-row">
-          <h2>{{ userStore.userInfo?.username || '-' }}</h2>
+          <h2>{{ (userStore.userInfo && userStore.userInfo.username) ? userStore.userInfo.username : '-' }}</h2>
           <el-button size="small" @click="showNickDialog = true">修改昵称</el-button>
         </div>
 
         <div class="tag-row">
-          <el-tag :type="userStore.userInfo?.role === 'admin' ? 'success' : 'info'" effect="plain">
-            {{ userStore.userInfo?.role === 'admin' ? '管理员' : '普通用户' }}
+          <el-tag :type="(userStore.userInfo && userStore.userInfo.role === 'admin') ? 'success' : 'info'" effect="plain">
+            {{ (userStore.userInfo && userStore.userInfo.role === 'admin') ? '管理员' : '普通用户' }}
           </el-tag>
-          <el-tag v-if="userStore.userInfo?.is_trial" type="warning" effect="plain">体验账号</el-tag>
+          <el-tag v-if="userStore.userInfo && userStore.userInfo.is_trial" type="warning" effect="plain">体验账号</el-tag>
         </div>
 
-        <div class="trial-info" v-if="userStore.userInfo?.is_trial && userStore.userInfo?.expire_at">
+        <div class="trial-info" v-if="userStore.userInfo && userStore.userInfo.is_trial && userStore.userInfo.expire_at">
           <div class="ti-item" v-if="!isExpired">
             <span class="ti-label">剩余时间</span>
             <span class="ti-val ti-green">{{ formatRemaining() }}</span>
@@ -134,7 +134,7 @@
     <el-dialog v-model="showNickDialog" title="修改昵称" width="400px" destroy-on-close>
       <el-form label-width="85px">
         <el-form-item label="当前昵称">
-          <el-input :model-value="userStore.userInfo?.username" disabled />
+          <el-input :model-value="userStore.userInfo && userStore.userInfo.username ? userStore.userInfo.username : ''" disabled />
         </el-form-item>
         <el-form-item label="新昵称">
           <el-input v-model="nickForm.username" placeholder="3-50个字符" maxlength="50" show-word-limit />
@@ -185,8 +185,8 @@
 
     <!-- ===== 弹窗：续期 ===== -->
     <el-dialog v-model="showExtendDialog" title="延长体验时间" width="400px" destroy-on-close>
-      <p style="margin-bottom:12px">用户：<strong>{{ extendTarget?.username }}</strong></p>
-      <p style="margin-bottom:12px;color:#606266;font-size:13px">过期时间：<strong>{{ extendTarget?.expire_at ? formatDateFull(extendTarget.expire_at) : '-' }}</strong></p>
+      <p style="margin-bottom:12px">用户：<strong>{{ extendTarget && extendTarget.username ? extendTarget.username : '-' }}</strong></p>
+      <p style="margin-bottom:12px;color:#606266;font-size:13px">过期时间：<strong>{{ extendTarget && extendTarget.expire_at ? formatDateFull(extendTarget.expire_at) : '-' }}</strong></p>
       <el-form label-width="80px">
         <el-form-item label="延长时间">
           <el-select v-model="extendHours" style="width:100%">
@@ -216,7 +216,7 @@ import { View, Hide, Search } from '@element-plus/icons-vue'
 const router = useRouter()
 const userStore = useUserStore()
 const fileInput = ref<HTMLInputElement | null>(null)
-const isAdmin = computed(() => userStore.userInfo?.role === 'admin')
+const isAdmin = computed(() => userStore.userInfo && userStore.userInfo.role === 'admin')
 
 const nickForm = ref({ username: '' })
 const pwdForm = ref({ old_password: '', new_password: '', confirm_password: '' })
@@ -233,31 +233,44 @@ let trialRefreshTimer: ReturnType<typeof setInterval> | null = null
 
 // 头像
 const avatarUrl = computed(() => {
-  const a = userStore.userInfo?.avatar
+  const a = userStore.userInfo && userStore.userInfo.avatar ? userStore.userInfo.avatar : null
   if (!a) return ''
   return a.startsWith('http') ? a : a
 })
-function triggerUpload() { fileInput.value?.click() }
+function triggerUpload() { if (fileInput.value) fileInput.value.click() }
 
 async function handleAvatarChange(e: Event) {
   const input = e.target as HTMLInputElement
-  const file = input.files?.[0]
+  const files = input.files ? input.files : []
+  const file = files[0]
   if (!file) return
-  if (!['.jpg','.jpeg','.png','.gif','.webp'].includes('.' + file.name.split('.').pop()?.toLowerCase())) {
+  const ext = file.name.split('.').pop()
+  const lowerExt = ext ? ext.toLowerCase() : ''
+  if (!['.jpg','.jpeg','.png','.gif','.webp'].includes('.' + lowerExt)) {
     ElMessage.error('仅支持 jpg/png/gif/webp'); return
   }
-  if (file.size > 2 * 1024 * 1024) { ElMessage.error('最大2MB'); return }
+  if (file.size > 2 * 1024 * 1024) { ElMessage.error('最大 2MB'); return }
   try {
     const fd = new FormData(); fd.append('file', file)
     const res = await api.post('/auth/avatar', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
     ElMessage.success(res.data.message || '上传成功')
     userStore.userInfo.avatar = res.data.avatar_url
-  } catch (e: any) { ElMessage.error(e.response?.data?.detail || '上传失败') } finally { input.value = '' }
+  } catch (e: any) {
+    const response = e.response
+    const data = response && response.data ? response.data : null
+    const detail = data && data.detail ? data.detail : null
+    ElMessage.error(detail || '上传失败')
+  } finally { input.value = '' }
 }
 
 async function handleDeleteAvatar() {
   try { await api.delete('/auth/avatar'); ElMessage.success('已删除'); userStore.userInfo.avatar = null }
-  catch (e: any) { ElMessage.error(e.response?.data?.detail || '失败') }
+  catch (e: any) {
+    const response = e.response
+    const data = response && response.data ? response.data : null
+    const detail = data && data.detail ? data.detail : null
+    ElMessage.error(detail || '失败')
+  }
 }
 
 function togglePwdVisibility(id: number) {
@@ -276,15 +289,20 @@ function togglePwdVisibility(id: number) {
 }
 
 // 昵称 & 密码
-const isExpired = computed(() => !!(userStore.userInfo?.is_trial && userStore.userInfo?.expire_at && new Date(userStore.userInfo.expire_at).getTime() <= Date.now()))
+const isExpired = computed(() => {
+  const isTrial = userStore.userInfo && userStore.userInfo.is_trial
+  const expireAt = userStore.userInfo && userStore.userInfo.expire_at ? userStore.userInfo.expire_at : null
+  return !!(isTrial && expireAt && new Date(expireAt).getTime() <= Date.now())
+})
 
 function formatExpire(s: string): string {
   const d = new Date(s), p = (n: number) => String(n).padStart(2,'0')
   return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
 }
 function formatRemaining(): string {
-  if (!userStore.userInfo?.expire_at) return '-'
-  const diff = new Date(userStore.userInfo.expire_at).getTime() - Date.now()
+  const expireAt = userStore.userInfo && userStore.userInfo.expire_at ? userStore.userInfo.expire_at : null
+  if (!expireAt) return '-'
+  const diff = new Date(expireAt).getTime() - Date.now()
   if (diff <= 0) return '已过期'
   const d = Math.floor(diff/86400000), h = Math.floor((diff%86400000)/3600000), m = Math.floor((diff%3600000)/60000), s = Math.floor((diff%60000)/1000)
   if (d > 0) return `${d}天 ${h}时${m}分`
@@ -293,14 +311,20 @@ function formatRemaining(): string {
 }
 
 async function handleUpdateNick() {
-  if (!nickForm.value.username?.trim() || nickForm.value.username.trim().length < 3) { ElMessage.warning('至少3字符'); return }
+  const username = nickForm.value.username ? nickForm.value.username.trim() : ''
+  if (!username || username.length < 3) { ElMessage.warning('至少 3 字符'); return }
   nickSaving.value = true
   try {
-    await api.put('/auth/profile', { username: nickForm.value.username.trim() })
+    await api.put('/auth/profile', { username })
     ElMessage.success('修改成功')
-    userStore.userInfo.username = nickForm.value.username.trim()
+    userStore.userInfo.username = username
     nickForm.value.username = ''; showNickDialog.value = false
-  } catch (e: any) { ElMessage.error(e.response?.data?.detail || '失败') } finally { nickSaving.value = false }
+  } catch (e: any) {
+    const response = e.response
+    const data = response && response.data ? response.data : null
+    const detail = data && data.detail ? data.detail : null
+    ElMessage.error(detail || '失败')
+  } finally { nickSaving.value = false }
 }
 
 async function handleChangePwd() {
@@ -313,7 +337,12 @@ async function handleChangePwd() {
     ElMessage.success('修改成功，请重新登录')
     pwdForm.value = { old_password: '', new_password: '', confirm_password: '' }; showPwdDialog.value = false
     setTimeout(() => { userStore.logout(); router.push('/login') }, 1500)
-  } catch (e: any) { ElMessage.error(e.response?.data?.detail || '失败') } finally { pwdSaving.value = false }
+  } catch (e: any) {
+    const response = e.response
+    const data = response && response.data ? response.data : null
+    const detail = data && data.detail ? data.detail : null
+    ElMessage.error(detail || '失败')
+  } finally { pwdSaving.value = false }
 }
 
 // 体验账号管理
@@ -370,12 +399,22 @@ async function createTrialUser() {
     await api.post('/auth/trial-users', { ...createForm, trial_hours: Number(createForm.trial_hours) })
     ElMessage.success('创建成功')
     showCreateDialog.value = false; createForm.username = ''; createForm.password = ''; createForm.remark = ''; createForm.trial_hours = '0.0167'; fetchTrialUsers()
-  } catch (e: any) { ElMessage.error(e.response?.data?.detail || '失败') } finally { creating.value = false }
+  } catch (e: any) {
+    const response = e.response
+    const data = response && response.data ? response.data : null
+    const detail = data && data.detail ? data.detail : null
+    ElMessage.error(detail || '失败')
+  } finally { creating.value = false }
 }
 
 async function deleteTrialUser(id: number) {
   try { await api.delete('/auth/trial-users/' + id); ElMessage.success('已删除'); fetchTrialUsers() }
-  catch (e: any) { ElMessage.error(e.response?.data?.detail || '失败') }
+  catch (e: any) {
+    const response = e.response
+    const data = response && response.data ? response.data : null
+    const detail = data && data.detail ? data.detail : null
+    ElMessage.error(detail || '失败')
+  }
 }
 
 function openExtendDialog(row: any) { extendTarget.value = row; extendHours.value = '1'; showExtendDialog.value = true }
@@ -385,8 +424,14 @@ async function extendTrialUser() {
   extending.value = true
   try {
     const res = await api.put(`/auth/trial-users/${extendTarget.value.id}/extend?extra_hours=${Number(extendHours.value)}`)
-    ElMessage.success(res.data.message); showExtendDialog.value = false; fetchTrialUsers()
-  } catch (e: any) { ElMessage.error(e.response?.data?.detail || '失败') } finally { extending.value = false }
+    const message = res.data && res.data.message ? res.data.message : '操作成功'
+    ElMessage.success(message); showExtendDialog.value = false; fetchTrialUsers()
+  } catch (e: any) {
+    const response = e.response
+    const data = response && response.data ? response.data : null
+    const detail = data && data.detail ? data.detail : null
+    ElMessage.error(detail || '失败')
+  } finally { extending.value = false }
 }
 
 onMounted(() => {

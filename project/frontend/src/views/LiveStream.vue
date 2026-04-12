@@ -648,7 +648,10 @@ async function submitAnalysis() {
     await startStream(res.data.task_id)
     fetchTasks()
   } catch (e: any) {
-    ElMessage.error(e.response?.data?.detail || '提交失败')
+    const response = e.response
+    const data = response && response.data ? response.data : null
+    const detail = data && data.detail ? data.detail : null
+    ElMessage.error(detail || '提交失败')
   } finally {
     submitting.value = false
   }

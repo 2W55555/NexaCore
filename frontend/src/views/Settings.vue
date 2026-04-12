@@ -181,7 +181,7 @@ import { Key } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores/user'
 
 const userStore = useUserStore()
-const isAdmin = computed(() => userStore.userInfo?.role === 'admin')
+const isAdmin = computed(() => userStore.userInfo && userStore.userInfo.role === 'admin')
 
 const saving = ref(false)
 const testing = ref(false)
@@ -256,7 +256,11 @@ async function testConnection() {
       ElMessage.error(res.data.error || '连接失败')
     }
   } catch (e: any) {
-    ElMessage.error(translateError(e.response?.data?.error || e.response?.data?.detail || e.message || '连接失败'))
+    const response = e.response
+    const data = response && response.data ? response.data : null
+    const error = data && data.error ? data.error : null
+    const detail = data && data.detail ? data.detail : null
+    ElMessage.error(translateError(error || detail || e.message || '连接失败'))
   } finally { testing.value = false }
 }
 
@@ -341,7 +345,12 @@ async function deleteFeishuConfig(row: any) {
     ElMessage.success('飞书配置已删除')
     fetchFeishuConfig()
     fetchFeishuHistory()
-  } catch (e: any) { ElMessage.error(e.response?.data?.detail || '删除失败') }
+  } catch (e: any) {
+    const response = e.response
+    const data = response && response.data ? response.data : null
+    const detail = data && data.detail ? data.detail : null
+    ElMessage.error(detail || '删除失败')
+  }
 }
 
 async function saveFeishuConfig() {
@@ -357,11 +366,13 @@ async function saveFeishuConfig() {
       app_secret: feishuForm.app_secret,
       default_chat_id: validChats[0]
     })
-    const detail = res.data?.detail || {}
+    const resData = res.data ? res.data : null
+    const detail = resData && resData.detail ? resData.detail : {}
     if (detail.code === 'unchanged') {
       ElMessage.info('配置未变化，无需重复保存')
     } else {
-      ElMessage.success(res.data?.message || '飞书配置已保存')
+      const message = resData && resData.message ? resData.message : '飞书配置已保存'
+      ElMessage.success(message)
       feishuSaved.value = true
     }
     feishuForm.app_id = ''
@@ -371,11 +382,14 @@ async function saveFeishuConfig() {
     fetchFeishuConfig()
     fetchFeishuHistory()
   } catch (e: any) {
-    const detail = e.response?.data?.detail
+    const response = e.response
+    const status = response && response.status ? response.status : null
+    const data = response && response.data ? response.data : null
+    const detail = data && data.detail ? data.detail : null
     if (typeof detail === 'string' && detail.includes('已被使用')) {
       ElMessage.warning(detail)
-    } else if (e.response?.status === 409) {
-      ElMessage.warning(detail || '该 App ID 已配置过，如需更换群聊请直接修改群聊ID')
+    } else if (status === 409) {
+      ElMessage.warning(detail || '该 App ID 已配置过，如需更换群聊请直接修改群聊 ID')
     } else {
       ElMessage.error(detail || '保存失败')
     }
@@ -397,7 +411,10 @@ async function testFeishuConnection() {
       ElMessage.error(res.data.error || '连接失败')
     }
   } catch (e: any) {
-    ElMessage.error(e.response?.data?.detail || e.message || '测试连接失败')
+    const response = e.response
+    const data = response && response.data ? response.data : null
+    const detail = data && data.detail ? data.detail : null
+    ElMessage.error(detail || e.message || '测试连接失败')
   } finally { feishuTesting.value = false }
 }
 </script>

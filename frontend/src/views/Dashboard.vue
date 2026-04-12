@@ -129,7 +129,7 @@
                 <template #default="{ row }">
                   <div class="model-cell">
                     <span class="model-dot" :style="{ background: getModelColor(row.style_type) }"></span>
-                    <span>{{ row.model?.model_name || '-' }}</span>
+                    <span>{{ row.model && row.model.model_name ? row.model.model_name : '-' }}</span>
                   </div>
                 </template>
               </el-table-column>
