@@ -26,17 +26,18 @@
                 size="large"
                 class="full-width"
                 loading-text="加载中..."
+                :loading="loadingModels"
               >
                 <el-option-group v-for="brand in brandOptions" :key="brand.id" :label="brand.name">
                   <el-option
-                    v-for="model in brand.models"
+                    v-for="model in brand.models || []"
                     :key="model.id"
                     :label="model.series_name ? `${model.series_name} ${model.model_name}` : model.model_name"
                     :value="model.id"
                   >
                     <div class="model-option">
                       <span>{{ model.series_name ? `${model.series_name} ${model.model_name}` : model.model_name }}</span>
-                      <el-tag size="small" type="info">{{ model.price_min }}-{{ model.price_max }}万</el-tag>
+                      <el-tag size="small" type="info">{{ (model.price_min / 10000).toFixed(1) }}-{{ (model.price_max / 10000).toFixed(1) }}万</el-tag>
                     </div>
                   </el-option>
                 </el-option-group>
@@ -199,7 +200,8 @@ interface Template {
   is_default: boolean
 }
 
-const brandOptions = ref<Brand[]>([])
+const loadingModels = ref(false)
+const brandOptions = ref<any[]>([])
 const templateList = ref<Template[]>([])
 const generating = ref(false)
 const generatedContent = ref('')
@@ -231,11 +233,36 @@ onMounted(async () => {
 })
 
 async function fetchBrands() {
+  loadingModels.value = true
   try {
-    const res = await api.get('/models/brands')
-    brandOptions.value = res.data.data || []
-  } catch (e) {
+    // 先获取所有品牌
+    const res = await api.get('/knowledge/brands')
+    const brands = res.data.data || res.data
+    const brandList = Array.isArray(brands) ? brands : []
+    
+    // 为每个品牌加载车型
+    const brandsWithModels = await Promise.all(
+      brandList.map(async (brand: any) => {
+        try {
+          const modelRes = await api.get('/knowledge/models', {
+            params: { brand_id: brand.id, page: 1, page_size: 100 }
+          })
+          const modelData = modelRes.data.data || modelRes.data
+          const models = modelData.items || modelData.list || []
+          return { ...brand, models }
+        } catch (e) {
+          console.error(`加载${brand.name}的车型失败:`, e)
+          return { ...brand, models: [] }
+        }
+      })
+    )
+    
+    brandOptions.value = brandsWithModels.filter((b: any) => b.models && b.models.length > 0)
+  } catch (e: any) {
     console.error('获取品牌失败:', e)
+    ElMessage.error(e.response?.data?.detail || '获取品牌失败')
+  } finally {
+    loadingModels.value = false
   }
 }
 
